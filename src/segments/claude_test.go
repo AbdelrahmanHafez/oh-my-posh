@@ -1,8 +1,10 @@
 package segments
 
 import (
+	"bytes"
 	"encoding/json"
 	"testing"
+	libtemplate "text/template"
 	libtime "time"
 
 	"github.com/jandedobbeleer/oh-my-posh/src/cache"
@@ -11,7 +13,118 @@ import (
 	"github.com/jandedobbeleer/oh-my-posh/src/text"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
+
+func TestClaudePromptCacheTemplates(t *testing.T) {
+	const causeTemplate = `{{with .PromptCache}}{{with .LastMissCause}}` +
+		`{{range .Causes}}{{.}};{{end}}|{{with .ToolsAdded}}{{.}}{{end}}|` +
+		`{{with .ToolsRemoved}}{{.}}{{end}}|{{with .SystemCharDelta}}{{.}}{{end}}{{end}}|` +
+		`{{range $cause, $count := .MissCauses}}{{$cause}}={{$count}};{{end}}{{end}}`
+	const cacheTemplate = `{{with .PromptCache}}{{.TTL}}|{{.Warm}}|{{.CachingObserved}}|` +
+		`{{.ExpiresAt}}|{{.Requests}}|{{.Misses}}|{{.ExpectedRebuilds}}|{{.HitRatio}}|` +
+		`{{.CacheWriteTokens}}|{{.MissRecacheTokens}}|{{.LastMissAt}}|{{.RecacheTokensIfCold}}{{end}}`
+
+	cases := []struct {
+		Case     string
+		JSON     string
+		Template string
+		Expected string
+	}{
+		{
+			Case: "Cache statistics remain available",
+			JSON: `{"prompt_cache":{"ttl":"1h","warm":true,"caching_observed":true,
+				"expires_at":1738425600,"requests":24,"misses":2,"expected_rebuilds":1,
+				"hit_ratio":0.91,"cache_write_tokens":352000,"miss_recache_tokens":310200,
+				"last_miss_at":1738425230,"recache_tokens_if_cold":45000}}`,
+			Template: cacheTemplate,
+			Expected: "1h|true|true|1738425600|24|2|1|0.91|352000|310200|1738425230|45000",
+		},
+		{
+			Case: "Tool change includes a zero removed count",
+			JSON: `{"prompt_cache":{"last_miss_cause":{"causes":["tools_changed"],
+				"tools_added":2,"tools_removed":0},"miss_causes":{"tools_changed":2}}}`,
+			Template: causeTemplate,
+			Expected: "tools_changed;|2|0||tools_changed=2;",
+		},
+		{
+			Case: "Multiple causes and a shorter system prompt",
+			JSON: `{"prompt_cache":{"last_miss_cause":{"causes":["system_prompt_changed","ttl_expired_5m"],
+				"system_char_delta":-120},"miss_causes":{"system_prompt_changed":1,"ttl_expired_5m":3}}}`,
+			Template: causeTemplate,
+			Expected: "system_prompt_changed;ttl_expired_5m;|||-120|system_prompt_changed=1;ttl_expired_5m=3;",
+		},
+		{
+			Case:     "Future cause names pass through",
+			JSON:     `{"prompt_cache":{"last_miss_cause":{"causes":["new_cause"]},"miss_causes":{"new_cause":1}}}`,
+			Template: causeTemplate,
+			Expected: "new_cause;||||new_cause=1;",
+		},
+		{
+			Case:     "Missing prompt cache",
+			JSON:     `{}`,
+			Template: causeTemplate,
+		},
+		{
+			Case:     "Null prompt cache",
+			JSON:     `{"prompt_cache":null}`,
+			Template: causeTemplate,
+		},
+		{
+			Case:     "Empty prompt cache",
+			JSON:     `{"prompt_cache":{}}`,
+			Template: causeTemplate,
+			Expected: "|",
+		},
+		{
+			Case:     "Empty cause objects",
+			JSON:     `{"prompt_cache":{"last_miss_cause":{},"miss_causes":{}}}`,
+			Template: causeTemplate,
+			Expected: "||||",
+		},
+		{
+			Case:     "Undiagnosed miss keeps earlier counts",
+			JSON:     `{"prompt_cache":{"last_miss_cause":null,"miss_causes":{"tools_changed":2}}}`,
+			Template: causeTemplate,
+			Expected: "|tools_changed=2;",
+		},
+		{
+			Case: "Explicit null details",
+			JSON: `{"prompt_cache":{"last_miss_cause":{"causes":null,"tools_added":null,
+				"tools_removed":null,"system_char_delta":null},"miss_causes":null}}`,
+			Template: causeTemplate,
+			Expected: "||||",
+		},
+		{
+			Case: "Null cache statistics",
+			JSON: `{"prompt_cache":{"expires_at":null,"hit_ratio":null,
+				"last_miss_at":null,"recache_tokens_if_cold":null}}`,
+			Template: `{{with .PromptCache}}{{with .ExpiresAt}}{{.}}{{end}}|{{with .HitRatio}}{{.}}{{end}}|` +
+				`{{with .LastMissAt}}{{.}}{{end}}|{{with .RecacheTokensIfCold}}{{.}}{{end}}{{end}}`,
+			Expected: "|||",
+		},
+	}
+
+	createTestContext := func() *Claude {
+		return &Claude{}
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.Case, func(t *testing.T) {
+			claude := createTestContext()
+			renderer, err := libtemplate.New("prompt-cache").Parse(tc.Template)
+			require.NoError(t, err)
+			var output bytes.Buffer
+
+			err = json.Unmarshal([]byte(tc.JSON), &claude.ClaudeData)
+			require.NoError(t, err)
+			err = renderer.Execute(&output, claude)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.Expected, output.String())
+		})
+	}
+}
 
 func TestClaudeSegment(t *testing.T) {
 	cases := []struct {

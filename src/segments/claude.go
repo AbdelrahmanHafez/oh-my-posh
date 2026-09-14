@@ -24,6 +24,7 @@ type ClaudeData struct {
 	OutputStyle       *ClaudeOutputStyle  `json:"output_style"`
 	Vim               *ClaudeVim          `json:"vim"`
 	RateLimits        *ClaudeRateLimits   `json:"rate_limits"`
+	PromptCache       *ClaudePromptCache  `json:"prompt_cache"`
 	Thinking          *ClaudeThinking     `json:"thinking"`
 	PR                *ClaudePR           `json:"pr"`
 	Agent             *ClaudeAgent        `json:"agent"`
@@ -128,6 +129,30 @@ type ClaudeRateLimitWindow struct {
 type ClaudeRateLimits struct {
 	FiveHour *ClaudeRateLimitWindow `json:"five_hour"`
 	SevenDay *ClaudeRateLimitWindow `json:"seven_day"`
+}
+
+type ClaudePromptCache struct {
+	ExpiresAt           *int64                `json:"expires_at"`
+	LastMissAt          *int64                `json:"last_miss_at"`
+	HitRatio            *float64              `json:"hit_ratio"`
+	RecacheTokensIfCold *int                  `json:"recache_tokens_if_cold"`
+	LastMissCause       *ClaudeCacheMissCause `json:"last_miss_cause"`
+	MissCauses          map[string]int        `json:"miss_causes"`
+	TTL                 string                `json:"ttl"`
+	Requests            int                   `json:"requests"`
+	Misses              int                   `json:"misses"`
+	ExpectedRebuilds    int                   `json:"expected_rebuilds"`
+	CacheWriteTokens    int                   `json:"cache_write_tokens"`
+	MissRecacheTokens   int                   `json:"miss_recache_tokens"`
+	Warm                bool                  `json:"warm"`
+	CachingObserved     bool                  `json:"caching_observed"`
+}
+
+type ClaudeCacheMissCause struct {
+	ToolsAdded      *int     `json:"tools_added"`
+	ToolsRemoved    *int     `json:"tools_removed"`
+	SystemCharDelta *int     `json:"system_char_delta"`
+	Causes          []string `json:"causes"`
 }
 
 type ClaudeContextWindow struct {

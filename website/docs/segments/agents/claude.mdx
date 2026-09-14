@@ -54,181 +54,244 @@ import Config from "@site/src/components/Config.js";
 
 ## Options
 
-| Name                  | Type     | Default | Description                                              |
-| --------------------- | -------- | ------- | -------------------------------------------------------- |
-| `gauge_marked_char`   | `string` | `▰`     | Character used for filled blocks in gauge visualizations |
-| `gauge_unmarked_char` | `string` | `▱`     | Character used for empty blocks in gauge visualizations  |
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `gauge_marked_char` | `string` | `▰` | Character used for filled blocks in gauge visualizations |
+| `gauge_unmarked_char` | `string` | `▱` | Character used for empty blocks in gauge visualizations |
 
 ### Properties
 
-| Name                    | Type            | Description                                                                          |
-| ----------------------- | --------------- | ------------------------------------------------------------------------------------ |
-| `.CWD`                  | `string`        | Current working directory; same value as `.Workspace.CurrentDir`                     |
-| `.SessionID`            | `string`        | Unique identifier for the Claude session                                             |
-| `.SessionName`          | `string`        | Custom session name; empty when absent                                               |
-| `.PromptID`             | `string`        | User prompt identifier for event correlation; empty when absent                      |
-| `.TranscriptPath`       | `string`        | Path to the conversation transcript file                                             |
-| `.Model`                | `Model`         | AI model information                                                                 |
-| `.Workspace`            | `Workspace`     | Workspace directory information                                                      |
-| `.Version`              | `string`        | Claude Code version                                                                  |
-| `.OutputStyle`          | `OutputStyle`   | Current output style information; nil when absent                                   |
-| `.Effort`               | `Effort`        | Reasoning effort information; nil when absent or unsupported                         |
-| `.Thinking`             | `Thinking`      | Extended thinking state; nil when absent                                            |
-| `.Cost`                 | `Cost`          | Cost and duration information                                                        |
-| `.ContextWindow`        | `ContextWindow` | Token usage information                                                              |
-| `.Exceeds200KTokens`    | `bool`          | Whether the most recent API response exceeded 200K total tokens                      |
-| `.Vim`                  | `Vim`           | Vim mode information; nil when absent                                                |
-| `.Agent`                | `Agent`         | Agent information; nil when absent                                                   |
-| `.PR`                   | `PR`            | Pull request information for the current branch; nil when absent                     |
-| `.Worktree`             | `Worktree`      | Claude Code worktree information; nil when absent                                    |
-| `.FastMode`             | `bool`          | Whether fast mode is enabled; `false` when absent or unsupported                     |
-| `.TokenUsagePercent`    | `Percentage`    | Percentage of context window used (0-100)                                            |
-| `.TokenGauge`           | `string`        | Gauge showing remaining context capacity using configured characters (e.g., `▰▰▰▱▱`) |
-| `.TokenGaugeUsed`       | `string`        | Gauge showing used context capacity using configured characters (e.g., `▰▰▱▱▱`)      |
-| `.FiveHourGauge`        | `string`        | Gauge showing 5-hour rate limit usage using configured characters                    |
-| `.SevenDayGauge`        | `string`        | Gauge showing 7-day rate limit usage using configured characters                     |
-| `.FiveHourResetsAt`     | `time.Time`     | 5-hour rate limit window reset time                                                  |
-| `.SevenDayResetsAt`     | `time.Time`     | 7-day rate limit window reset time                                                   |
-| `.FiveHourResetsIn`     | `time.Duration` | time until 5-hour resets; 0=unavailable, neg=past                                    |
-| `.SevenDayResetsIn`     | `time.Duration` | time until 7-day resets; 0=unavailable, neg=past                                     |
-| `.FormattedCost`        | `string`        | Formatted cost string (e.g., "$0.15" or "$0.0012")                                   |
-| `.FormattedTokens`      | `string`        | Human-readable token count (e.g., "1.2K", "15.3M")                                   |
-| `.FormattedDuration`    | `string`        | Total session duration (e.g., "2m 5s")                                               |
-| `.FormattedAPIDuration` | `string`        | API wait time (e.g., "0m 45s")                                                       |
-| `.FiveHourUsage`        | `Percentage`    | 5-hour rolling rate limit usage (0-100)                                              |
-| `.SevenDayUsage`        | `Percentage`    | 7-day rate limit usage (0-100)                                                       |
+| Name | Type | Description |
+| --- | --- | --- |
+| `.CWD` | `string` | Current working directory; same value as `.Workspace.CurrentDir` |
+| `.SessionID` | `string` | Unique identifier for the Claude session |
+| `.SessionName` | `string` | Custom session name; empty when absent |
+| `.PromptID` | `string` | User prompt identifier for event correlation; empty when absent |
+| `.TranscriptPath` | `string` | Path to the conversation transcript file |
+| `.Model` | `Model` | AI model information |
+| `.Workspace` | `Workspace` | Workspace directory information |
+| `.Version` | `string` | Claude Code version |
+| `.OutputStyle` | `OutputStyle` | Current output style information; nil when absent |
+| `.Effort` | `Effort` | Reasoning effort information; nil when absent or unsupported |
+| `.Thinking` | `Thinking` | Extended thinking state; nil when absent |
+| `.Cost` | `Cost` | Cost and duration information |
+| `.ContextWindow` | `ContextWindow` | Token usage information |
+| `.PromptCache` | `PromptCache` | Main conversation cache statistics; nil when absent |
+| `.Exceeds200KTokens` | `bool` | Whether the most recent API response exceeded 200K total tokens |
+| `.Vim` | `Vim` | Vim mode information; nil when absent |
+| `.Agent` | `Agent` | Agent information; nil when absent |
+| `.PR` | `PR` | Pull request information for the current branch; nil when absent |
+| `.Worktree` | `Worktree` | Claude Code worktree information; nil when absent |
+| `.FastMode` | `bool` | Whether fast mode is enabled; `false` when absent or unsupported |
+| `.TokenUsagePercent` | `Percentage` | Percentage of context window used (0-100) |
+| `.TokenGauge` | `string` | Gauge showing remaining context capacity using configured characters (e.g., `▰▰▰▱▱`) |
+| `.TokenGaugeUsed` | `string` | Gauge showing used context capacity using configured characters (e.g., `▰▰▱▱▱`) |
+| `.FiveHourGauge` | `string` | Gauge showing 5-hour rate limit usage using configured characters |
+| `.SevenDayGauge` | `string` | Gauge showing 7-day rate limit usage using configured characters |
+| `.FiveHourResetsAt` | `time.Time` | 5-hour rate limit window reset time |
+| `.SevenDayResetsAt` | `time.Time` | 7-day rate limit window reset time |
+| `.FiveHourResetsIn` | `time.Duration` | time until 5-hour resets; 0=unavailable, neg=past |
+| `.SevenDayResetsIn` | `time.Duration` | time until 7-day resets; 0=unavailable, neg=past |
+| `.FormattedCost` | `string` | Formatted cost string (e.g., "$0.15" or "$0.0012") |
+| `.FormattedTokens` | `string` | Human-readable token count (e.g., "1.2K", "15.3M") |
+| `.FormattedDuration` | `string` | Total session duration (e.g., "2m 5s") |
+| `.FormattedAPIDuration` | `string` | API wait time (e.g., "0m 45s") |
+| `.FiveHourUsage` | `Percentage` | 5-hour rolling rate limit usage (0-100) |
+| `.SevenDayUsage` | `Percentage` | 7-day rate limit usage (0-100) |
 
 #### Model Properties
 
-| Name           | Type     | Description                                           |
-| -------------- | -------- | ----------------------------------------------------- |
-| `.ID`          | `string` | Technical model identifier                            |
+| Name | Type | Description |
+| --- | --- | --- |
+| `.ID` | `string` | Technical model identifier |
 | `.DisplayName` | `string` | Human-readable model name (e.g., "Claude 3.5 Sonnet") |
 
 #### Workspace Properties
 
-| Name           | Type       | Description                                                                  |
-| -------------- | ---------- | ---------------------------------------------------------------------------- |
-| `.CurrentDir`  | `string`   | Current working directory; same value as `.CWD`                              |
-| `.ProjectDir`  | `string`   | Directory where Claude Code was launched; may differ from `.CurrentDir`      |
-| `.AddedDirs`   | `[]string` | Additional directories added via `/add-dir` or `--add-dir`                   |
-| `.GitWorktree` | `string`   | Path to the linked git worktree, empty when not inside a linked git worktree |
-| `.Repo`        | `Repo`     | Repository identity parsed from the `origin` remote; nil when absent         |
+| Name | Type | Description |
+| --- | --- | --- |
+| `.CurrentDir` | `string` | Current working directory; same value as `.CWD` |
+| `.ProjectDir` | `string` | Directory where Claude Code was launched; may differ from `.CurrentDir` |
+| `.AddedDirs` | `[]string` | Additional directories added via `/add-dir` or `--add-dir` |
+| `.GitWorktree` | `string` | Path to the linked git worktree, empty when not inside a linked git worktree |
+| `.Repo` | `Repo` | Repository identity parsed from the `origin` remote; nil when absent |
 
 #### Repo Properties
 
-| Name     | Type     | Description                                                  |
-| -------- | -------- | ------------------------------------------------------------ |
-| `.Host`  | `string` | Repository host, for example `github.com`; empty when absent |
-| `.Owner` | `string` | Repository owner or organization; empty when absent          |
-| `.Name`  | `string` | Repository name; empty when absent                           |
+| Name | Type | Description |
+| --- | --- | --- |
+| `.Host` | `string` | Repository host, for example `github.com`; empty when absent |
+| `.Owner` | `string` | Repository owner or organization; empty when absent |
+| `.Name` | `string` | Repository name; empty when absent |
+
+For GitLab projects in nested subgroups, `.Owner` contains the full namespace, such as `group/subgroup`.
+Claude Code provides this repository data from v2.1.260.
 
 :::tip nil pointer fields
-`.OutputStyle`, `.Effort`, `.Thinking`, `.Vim`, `.Agent`, `.PR`, `.Worktree`, and `.Workspace.Repo`
+`.OutputStyle`, `.Effort`, `.Thinking`, `.Vim`, `.Agent`, `.PR`, `.Worktree`, `.Workspace.Repo`, and `.PromptCache`
 are all `nil` when the underlying data is absent. Guard direct field access with
 `{{if .Effort}}{{.Effort.Level}}{{end}}` to avoid template errors.
 :::
 
 #### OutputStyle Properties
 
-| Name    | Type     | Description                      |
-| ------- | -------- | -------------------------------- |
+| Name | Type | Description |
+| --- | --- | --- |
 | `.Name` | `string` | Name of the current output style |
 
 #### Effort Properties
 
-| Name     | Type     | Description                                                                                        |
-| -------- | -------- | -------------------------------------------------------------------------------------------------- |
-| `.Level` | `string` | Reasoning effort level (`low`, `medium`, `high`, `xhigh`, `max`); empty when absent or unsupported |
+| Name | Type | Description |
+| --- | --- | --- |
+| `.Level` | `string` | Effort (`low`, `medium`, `high`, `xhigh`, `max`); empty when absent or unsupported |
 
 #### Thinking Properties
 
-| Name       | Type   | Description                                               |
-| ---------- | ------ | --------------------------------------------------------- |
+| Name | Type | Description |
+| --- | --- | --- |
 | `.Enabled` | `bool` | Whether extended thinking is enabled; `false` when absent |
 
 #### Vim Properties
 
-| Name    | Type     | Description                                       |
-| ------- | -------- | ------------------------------------------------- |
+| Name | Type | Description |
+| --- | --- | --- |
 | `.Mode` | `string` | Current vim mode; empty when vim mode is disabled |
 
 #### Agent Properties
 
-| Name    | Type     | Description                               |
-| ------- | -------- | ----------------------------------------- |
+| Name | Type | Description |
+| --- | --- | --- |
 | `.Name` | `string` | Agent name; empty when no agent is active |
 
 #### PR Properties
 
-| Name           | Type          | Description                                                                                   |
-| -------------- | ------------- | --------------------------------------------------------------------------------------------- |
-| `.Number`      | `string`      | Open pull request number for the current branch; empty when absent                            |
-| `.URL`         | `string`      | Open pull request URL for the current branch; empty when absent                               |
-| `.ReviewState` | `string`      | Review status (`approved`, `pending`, `changes_requested`, or `draft`); empty when unavailable |
+| Name | Type | Description |
+| --- | --- | --- |
+| `.Number` | `string` | Open pull request number for the current branch; empty when absent |
+| `.URL` | `string` | Open pull request URL for the current branch; empty when absent |
+| `.ReviewState` | `string` | Review status (`approved`, `pending`, `changes_requested`, or `draft`); empty if unknown |
 
 #### Worktree Properties
 
-| Name              | Type     | Description                                                    |
-| ----------------- | -------- | -------------------------------------------------------------- |
-| `.Name`           | `string` | Name of the active Claude Code worktree                        |
-| `.Path`           | `string` | Absolute path to the worktree directory                        |
-| `.Branch`         | `string` | Git branch name for the worktree; empty when absent            |
-| `.OriginalCWD`    | `string` | Directory Claude Code was in before entering worktree          |
+| Name | Type | Description |
+| --- | --- | --- |
+| `.Name` | `string` | Name of the active Claude Code worktree |
+| `.Path` | `string` | Absolute path to the worktree directory |
+| `.Branch` | `string` | Git branch name for the worktree; empty when absent |
+| `.OriginalCWD` | `string` | Directory Claude Code was in before entering worktree |
 | `.OriginalBranch` | `string` | Branch checked out before entering worktree; empty when absent |
 
 #### Cost Properties
 
-| Name                  | Type         | Description                                                 |
-| --------------------- | ------------ | ----------------------------------------------------------- |
-| `.TotalCostUSD`       | `float64`    | Total cost in USD                                           |
-| `.TotalDurationMS`    | `DurationMS` | Total session duration in milliseconds (formats as "Xm Ys") |
-| `.TotalAPIDurationMS` | `DurationMS` | Time spent waiting for API responses (formats as "Xm Ys")   |
-| `.TotalLinesAdded`    | `int`        | Lines of code added in the session                          |
-| `.TotalLinesRemoved`  | `int`        | Lines of code removed in the session                        |
+| Name | Type | Description |
+| --- | --- | --- |
+| `.TotalCostUSD` | `float64` | Total cost in USD |
+| `.TotalDurationMS` | `DurationMS` | Total session duration in milliseconds (formats as "Xm Ys") |
+| `.TotalAPIDurationMS` | `DurationMS` | Time spent waiting for API responses (formats as "Xm Ys") |
+| `.TotalLinesAdded` | `int` | Lines of code added in the session |
+| `.TotalLinesRemoved` | `int` | Lines of code removed in the session |
+
+#### PromptCache Properties
+
+Access these statistics through `.PromptCache` after the main conversation's first API response.
+They require Claude Code v2.1.251 or later and exclude subagent requests.
+The object is nil when absent or null. An empty object contains zero values and nil optional fields.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `.Warm` | `bool` | Whether the cached prefix is within its lifetime |
+| `.CachingObserved` | `bool` | Whether any session response reported cache tokens |
+| `.TTL` | `string` | Cache lifetime, `5m` or `1h`; empty when absent |
+| `.ExpiresAt` | `int64` | Expiry time in Unix seconds; nil when unavailable |
+| `.Requests` | `int` | Main conversation API requests recorded this session |
+| `.Misses` | `int` | Requests with unexpected cache shortfalls |
+| `.ExpectedRebuilds` | `int` | Rebuilds after compaction or clearing old tool results |
+| `.HitRatio` | `float64` | Cache reads divided by all input tokens; nil if unknown |
+| `.CacheWriteTokens` | `int` | Cache tokens written this session, including first use |
+| `.MissRecacheTokens` | `int` | Cache tokens written by requests counted as misses |
+| `.LastMissAt` | `int64` | Last miss time in Unix seconds; nil before a miss |
+| `.RecacheTokensIfCold` | `int` | Tokens to cache again if cold; nil when unknown |
+| `.LastMissCause` | `CacheMissCause` | Likely causes of the latest miss; nil when unknown |
+| `.MissCauses` | `map[string]int` | Session miss counts by cause; nil when absent |
+
+`.HitRatio` ranges from 0 to 1. It includes cache reads, cache writes, and uncached input in its denominator.
+`.Warm` is false when the latest response reports no cache tokens, even if `.CachingObserved` is true.
+`.ExpiresAt` is nil in that case.
+`.RecacheTokensIfCold` can be nil after compaction or tool-result clearing until another API response arrives.
+
+`.LastMissCause` and `.MissCauses` require Claude Code v2.1.260 or later.
+The last cause can be nil before the first miss or when Claude Code cannot identify a cause.
+Earlier counts can remain in `.MissCauses` when the latest miss has no known cause.
+Use the [Claude Code field reference][claude-cache] for the full miss-counting rules.
+
+#### CacheMissCause Properties
+
+Access these fields through `.PromptCache.LastMissCause`.
+An empty object has no causes or counts. Unknown cause names pass through unchanged.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `.Causes` | `[]string` | Likely cause names; nil when absent or null |
+| `.ToolsAdded` | `int` | Tools added with `tools_changed`; nil when absent |
+| `.ToolsRemoved` | `int` | Tools removed with `tools_changed`; nil when absent |
+| `.SystemCharDelta` | `int` | System prompt length change; nil when absent |
+
+Cause names include `tools_changed`, `system_prompt_changed`, `ttl_expired_5m`, and `likely_server_side`.
+`.SystemCharDelta` accompanies `system_prompt_changed` and can be negative when the prompt becomes shorter.
+Optional counts preserve the difference between zero and missing data.
+For example, this template shows the latest causes and a supplied tool count, including zero:
+
+```template
+{{ with .PromptCache }}
+  {{ with .LastMissCause }}
+    {{ range .Causes }}{{ . }} {{ end }}
+    {{ with .ToolsRemoved }}removed={{ . }}{{ end }}
+  {{ end }}
+{{ end }}
+```
 
 #### ContextWindow Properties
 
-| Name                 | Type           | Description                                  |
-| -------------------- | -------------- | -------------------------------------------- |
-| `.TotalInputTokens`  | `int`          | Total input tokens used in the session       |
-| `.TotalOutputTokens` | `int`          | Total output tokens generated in the session |
-| `.ContextWindowSize` | `int`          | Maximum context window size for the model    |
-| `.CurrentUsage`      | `CurrentUsage` | Current message token usage                  |
+| Name | Type | Description |
+| --- | --- | --- |
+| `.TotalInputTokens` | `int` | Total input tokens used in the session |
+| `.TotalOutputTokens` | `int` | Total output tokens generated in the session |
+| `.ContextWindowSize` | `int` | Maximum context window size for the model |
+| `.CurrentUsage` | `CurrentUsage` | Current message token usage |
 
 #### CurrentUsage Properties
 
-| Name            | Type  | Description                           |
-| --------------- | ----- | ------------------------------------- |
-| `.InputTokens`  | `int` | Input tokens for the current message  |
+| Name | Type | Description |
+| --- | --- | --- |
+| `.InputTokens` | `int` | Input tokens for the current message |
 | `.OutputTokens` | `int` | Output tokens for the current message |
 
 #### RateLimits Properties
 
 Available when Claude Code provides rate limit data (Pro/Max subscribers). Access via `.RateLimits`.
 
-| Name        | Type              | Description              |
-| ----------- | ----------------- | ------------------------ |
-| `.FiveHour` | `RateLimitWindow` | 5-hour rolling window    |
-| `.SevenDay` | `RateLimitWindow` | 7-day rolling window     |
+| Name | Type | Description |
+| --- | --- | --- |
+| `.FiveHour` | `RateLimitWindow` | 5-hour rolling window |
+| `.SevenDay` | `RateLimitWindow` | 7-day rolling window |
 
 #### RateLimitWindow Properties
 
-| Name              | Type       | Description                              |
-| ----------------- | ---------- | ---------------------------------------- |
+| Name | Type | Description |
+| --- | --- | --- |
 | `.UsedPercentage` | `*float64` | Usage percentage (0-100), nil if unknown |
-| `.ResetsAt`       | `*int64`   | Unix epoch seconds when window resets    |
+| `.ResetsAt` | `*int64` | Unix epoch seconds when window resets |
 
 ### Percentage Methods
 
 The `Percentage` type (returned by `.TokenUsagePercent`, `.FiveHourUsage`, `.SevenDayUsage`)
 provides additional methods for direct use in templates:
 
-| Method       | Returns  | Description                                                        |
-| ------------ | -------- | ------------------------------------------------------------------ |
-| `.Gauge`     | `string` | Visual gauge showing remaining capacity using hardcoded `▰`/`▱` characters |
+| Method | Returns | Description |
+| --- | --- | --- |
+| `.Gauge` | `string` | Visual gauge showing remaining capacity using hardcoded `▰`/`▱` characters |
 | `.GaugeUsed` | `string` | Visual gauge showing used capacity using hardcoded `▰`/`▱` characters |
-| `.String`    | `string` | Numeric percentage value (e.g., "75" for use in templates)         |
+| `.String` | `string` | Numeric percentage value (e.g., "75" for use in templates) |
 
 :::tip Custom gauge characters
 Use `.TokenGauge`, `.TokenGaugeUsed`, `.FiveHourGauge`, and `.SevenDayGauge` instead of the
@@ -237,7 +300,8 @@ raw `.Percentage` methods above — they respect the `gauge_marked_char` and `ga
 
 ## How it works
 
-The segment reads session information from the `POSH_CLAUDE_STATUS` environment variable, which is automatically set when using the `oh-my-posh claude` command. The data includes:
+The `oh-my-posh claude` command reads session JSON from standard input.
+The segment reads that data from the session cache. The data includes:
 
 - Current AI model information
 - Token usage and context window utilization
@@ -247,4 +311,5 @@ The segment reads session information from the `POSH_CLAUDE_STATUS` environment 
 The segment only displays when Claude Code is actively providing session data.
 
 [claude-docs]: https://code.claude.com/docs/en/statusline
+[claude-cache]: https://code.claude.com/docs/en/statusline#prompt-cache-fields
 [templates]: /docs/configuration/templates
