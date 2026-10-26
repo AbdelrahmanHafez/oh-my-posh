@@ -1,8 +1,10 @@
 package segments
 
 import (
+	"bytes"
 	"encoding/json"
 	"testing"
+	libtemplate "text/template"
 	libtime "time"
 
 	"github.com/jandedobbeleer/oh-my-posh/src/cache"
@@ -1229,4 +1231,71 @@ func TestClaudeFormattedCacheTokens(t *testing.T) {
 	claude.PromptCache = &ClaudePromptCache{CacheWriteTokens: 999, MissRecacheTokens: 2500000}
 	assert.Equal(t, "999", claude.FormattedCacheWriteTokens())
 	assert.Equal(t, "2.5M", claude.FormattedMissRecacheTokens())
+}
+
+func TestClaudeSpendLimitTemplate(t *testing.T) {
+	const spendTemplate = `{{with .RateLimits}}{{with .SpendLimit}}` +
+		`{{with .UsedPercentage}}pct={{.}};{{end}}{{with .ResetsAt}}reset={{.}};{{end}}` +
+		`{{with .UsedUSD}}used={{.}};{{end}}{{with .LimitUSD}}limit={{.}};{{end}}{{.Period}}{{end}}{{end}}`
+
+	cases := []struct {
+		Case     string
+		JSON     string
+		Expected string
+	}{
+		{
+			Case: "Gateway amounts and monthly period",
+			JSON: `{"rate_limits":{"spend_limit":{"used_percentage":62.8,"resets_at":1740787200,` +
+				`"used_usd":314.12,"limit_usd":500,"period":"monthly"}}}`,
+			Expected: "pct=62.8;reset=1740787200;used=314.12;limit=500;monthly",
+		},
+		{
+			Case:     "Percentage before optional dollar data",
+			JSON:     `{"rate_limits":{"spend_limit":{"used_percentage":62.8,"resets_at":1740787200}}}`,
+			Expected: "pct=62.8;reset=1740787200;",
+		},
+		{
+			Case:     "Zero amounts remain present",
+			JSON:     `{"rate_limits":{"spend_limit":{"used_percentage":0,"used_usd":0,"limit_usd":0,"period":"daily"}}}`,
+			Expected: "pct=0;used=0;limit=0;daily",
+		},
+		{
+			Case:     "Usage above the spend limit",
+			JSON:     `{"rate_limits":{"spend_limit":{"used_percentage":125.5,"used_usd":627.5,"limit_usd":500,"period":"weekly"}}}`,
+			Expected: "pct=125.5;used=627.5;limit=500;weekly",
+		},
+		{Case: "No rate limits", JSON: `{}`},
+		{Case: "Null rate limits", JSON: `{"rate_limits":null}`},
+		{Case: "Empty rate limits", JSON: `{"rate_limits":{}}`},
+		{Case: "Null spend limit", JSON: `{"rate_limits":{"spend_limit":null}}`},
+		{Case: "Empty spend limit", JSON: `{"rate_limits":{"spend_limit":{}}}`},
+		{
+			Case: "Null fields",
+			JSON: `{"rate_limits":{"spend_limit":{"used_percentage":null,"resets_at":null,` +
+				`"used_usd":null,"limit_usd":null,"period":null}}}`,
+		},
+		{Case: "Only used amount", JSON: `{"rate_limits":{"spend_limit":{"used_usd":12.5}}}`, Expected: "used=12.5;"},
+		{Case: "Only limit amount", JSON: `{"rate_limits":{"spend_limit":{"limit_usd":500}}}`, Expected: "limit=500;"},
+		{Case: "Only period", JSON: `{"rate_limits":{"spend_limit":{"period":"monthly"}}}`, Expected: "monthly"},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.Case, func(t *testing.T) {
+			claude, tmpl, output := createTestContextClaudeSpendLimit(t, spendTemplate)
+
+			err := json.Unmarshal([]byte(tc.JSON), &claude.ClaudeData)
+			require.NoError(t, err)
+			err = tmpl.Execute(output, claude)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.Expected, output.String())
+		})
+	}
+}
+
+func createTestContextClaudeSpendLimit(t *testing.T, source string) (*Claude, *libtemplate.Template, *bytes.Buffer) {
+	t.Helper()
+	tmpl, err := libtemplate.New("spend-limit").Parse(source)
+	require.NoError(t, err)
+	return &Claude{}, tmpl, new(bytes.Buffer)
 }

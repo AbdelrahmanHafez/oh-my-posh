@@ -127,8 +127,17 @@ type ClaudeRateLimitWindow struct {
 }
 
 type ClaudeRateLimits struct {
-	FiveHour *ClaudeRateLimitWindow `json:"five_hour"`
-	SevenDay *ClaudeRateLimitWindow `json:"seven_day"`
+	SpendLimit *ClaudeSpendLimit      `json:"spend_limit"`
+	FiveHour   *ClaudeRateLimitWindow `json:"five_hour"`
+	SevenDay   *ClaudeRateLimitWindow `json:"seven_day"`
+}
+
+type ClaudeSpendLimit struct {
+	UsedPercentage *float64 `json:"used_percentage"`
+	ResetsAt       *int64   `json:"resets_at"`
+	UsedUSD        *float64 `json:"used_usd"`
+	LimitUSD       *float64 `json:"limit_usd"`
+	Period         string   `json:"period"`
 }
 
 // Nil until the first API response of the session (Claude Code v2.1.251+).
