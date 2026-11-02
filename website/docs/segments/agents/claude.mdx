@@ -144,6 +144,14 @@ are all `nil` when the underlying data is absent. Guard direct field access with
 
 #### Effort Properties
 
+Use `.Effort.Level` to show the session setting. A mid-task change can appear before the model uses it.
+
+Skills, subagents, and `ultrathink` can change effort for one task without changing this value.
+
+If the model cannot use the selected level, Claude Code reports the level it uses instead.
+
+If you set `CLAUDE_CODE_EFFORT_LEVEL`, the field shows that value.
+
 | Name     | Type     | Description                                                                                        |
 | -------- | -------- | -------------------------------------------------------------------------------------------------- |
 | `.Level` | `string` | Reasoning effort level (`low`, `medium`, `high`, `xhigh`, `max`); empty when absent or unsupported |
@@ -256,7 +264,11 @@ Guard against the object being absent so older Claude Code versions keep working
 
 #### RateLimits Properties
 
-Available when Claude Code provides rate limit data (Pro/Max subscribers). Access via `.RateLimits`.
+Claude Code can send `.RateLimits` after the first API response for Pro, Max, and Ultra subscribers.
+
+A Claude apps gateway with a spend limit can also send this object.
+
+The five-hour and seven-day windows are optional. Check each window before you read its fields.
 
 | Name        | Type              | Description              |
 | ----------- | ----------------- | ------------------------ |
