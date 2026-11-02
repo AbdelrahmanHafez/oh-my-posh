@@ -256,7 +256,9 @@ Guard against the object being absent so older Claude Code versions keep working
 
 #### RateLimits Properties
 
-Available when Claude Code provides rate limit data (Pro/Max subscribers). Access via `.RateLimits`.
+Claude Code can provide `.RateLimits` for Pro, Max, and Ultra subscribers after the first API response.
+It can also provide `.RateLimits` when a Claude apps gateway sets a spend limit.
+Check each window before use because either window can be absent.
 
 | Name        | Type              | Description              |
 | ----------- | ----------------- | ------------------------ |
